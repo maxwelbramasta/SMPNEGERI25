@@ -147,13 +147,13 @@
     <div class="card login-card p-4 p-sm-5">
         <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
             <div class="d-flex align-items-center gap-3 min-w-0">
-                <!-- Logo SMP Negeri 025 Jambi -->
+                <!-- Logo SMP Negeri 25 Jambi -->
                 <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden bg-white p-1 shadow-sm" style="width: 48px; height: 48px;">
-                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 025 Jambi" class="w-100 h-100" style="object-fit: contain;">
+                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 25 Jambi" class="w-100 h-100" style="object-fit: contain;">
                 </div>
                 <div class="min-w-0">
-                    <h1 class="h5 fw-bold mb-0 text-truncate">SIP Inventaris</h1>
-                    <div class="small login-subtitle text-truncate">SMP Negeri 025 Jambi</div>
+                    {{-- <h1 class="h5 fw-bold mb-0 text-truncate">SIP Inventaris</h1> --}}
+                    <div class="h5 fw-bold mb-0 text-truncate">SMP Negeri 25 Jambi</div>
                 </div>
             </div>
             <button type="button" id="loginThemeBtn" class="btn btn-sm theme-pill-btn px-2.5 py-1.5 flex-shrink-0" aria-label="Ganti Tema" title="Ganti Tema">
@@ -161,9 +161,9 @@
             </button>
         </div>
 
-        <p class="small login-subtitle mb-4">
+        {{-- <p class="small login-subtitle mb-4">
             Sistem Informasi Pengelolaan Kartu Inventaris Barang (KIB A–F) Standar Dinas Pendidikan Kota Jambi.
-        </p>
+        </p> --}}
 
         @if($errors->any())
             <div class="alert alert-danger border-0 rounded-4 small py-2 mb-3">

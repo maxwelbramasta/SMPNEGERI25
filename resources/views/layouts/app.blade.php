@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'SMP Negeri 025 Jambi')</title>
+    <title>@yield('title', 'SMP Negeri 25 Kota Jambi')</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-smp.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -398,11 +398,11 @@
         <div class="min-w-0">
             <div class="d-flex align-items-center gap-3 px-2 py-3 mb-3 sidebar-brand-box">
                 <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden bg-white p-1 shadow-sm" style="width: 42px; height: 42px;">
-                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 025 Jambi" class="w-100 h-100" style="object-fit: contain;">
+                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 25 Kota Jambi" class="w-100 h-100" style="object-fit: contain;">
                 </div>
                 <div class="min-w-0">
-                    <div class="fw-bold small text-truncate text-white">SMP Negeri 025 Jambi</div>
-                    <div class="text-truncate" style="font-size: 11px; color: var(--shell-muted);">SIP Inventaris KIB A–F</div>
+                    <div class="fw-bold small text-truncate text-white">SMP Negeri 25 Kota Jambi</div>
+                    {{-- <div class="text-truncate" style="font-size: 11px; color: var(--shell-muted);">SIP Inventaris KIB A–F</div> --}}
                 </div>
             </div>
 
@@ -458,7 +458,7 @@
         <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
             <div class="d-flex align-items-center gap-2">
                 <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP 25" class="bg-white rounded-3 p-1" style="width: 32px; height: 32px; object-fit: contain;">
-                <h5 class="offcanvas-title fw-bold mb-0 text-white" id="mobileSidebarLabel">SIP SMPN 025 Jambi</h5>
+                <h5 class="offcanvas-title fw-bold mb-0 text-white" id="mobileSidebarLabel">SIP SMPN 25 Jambi</h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
         </div>
@@ -498,7 +498,7 @@
                         <i class="bi bi-list fs-5"></i>
                     </button>
                     <div class="small text-truncate text-white">
-                        <span class="d-none d-xl-inline" style="color: var(--shell-muted);">SMP Negeri 025 Jambi / </span>
+                        <span class="d-none d-xl-inline" style="color: var(--shell-muted);">SMP Negeri 25 Kota Jambi / </span>
                         <span class="fw-semibold">@yield('page_title', 'Inventaris KIB A–F')</span>
                     </div>
                 </div>
