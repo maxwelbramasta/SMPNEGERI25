@@ -23,11 +23,13 @@
                 @endif
             </p>
         </div>
-        <div class="d-flex align-items-center gap-2 flex-shrink-0">
-            <a href="{{ route('inventory.create', ['kib' => $activeTab === 'ALL' ? 'B' : $activeTab]) }}" class="btn btn-apple-primary">
-                <i class="bi bi-plus-lg me-1"></i> Tambah {{ $activeTab === 'ALL' ? 'Barang' : 'KIB ' . $activeTab }}
-            </a>
-        </div>
+        @if(auth()->user()->canEditInventory())
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <a href="{{ route('inventory.create', ['kib' => $activeTab === 'ALL' ? 'B' : $activeTab]) }}" class="btn btn-apple-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Tambah {{ $activeTab === 'ALL' ? 'Barang' : 'KIB ' . $activeTab }}
+                </a>
+            </div>
+        @endif
     </div>
 
     <!-- Pemisahan Mutlak Tab KIB A sampai F + Semua Data -->

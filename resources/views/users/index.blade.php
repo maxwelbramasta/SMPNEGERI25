@@ -9,7 +9,7 @@
         <div>
             <h1 class="h4 fw-bold mb-1">Manajemen Akun &amp; Hak Akses Pengguna</h1>
             <p class="small mb-0" style="color: var(--ios-muted);">
-                Khusus Developer dan Admin untuk mengelola akun pengelola inventaris SMP Negeri 25 Kota Jambi.
+                Kelola akun Kepala Sekolah, Tenaga Tata Usaha (TU), dan Guru Penanggung Jawab Aset SMP Negeri 25 Kota Jambi.
             </p>
         </div>
         <button type="button" class="btn btn-apple-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
@@ -32,6 +32,13 @@
                 </thead>
                 <tbody>
                     @foreach($users as $u)
+                        @php
+                            $normalizedRole = match ($u->role) {
+                                'admin' => 'tu',
+                                'operator' => 'guru',
+                                default => $u->role,
+                            };
+                        @endphp
                         <tr>
                             <td class="px-3">
                                 <div class="fw-semibold">{{ $u->name }}</div>
@@ -57,8 +64,8 @@
                                     data-email="{{ $u->email }}"
                                     data-nip="{{ $u->nip }}"
                                     data-jabatan="{{ $u->jabatan }}"
-                                    data-role="{{ $u->role }}"
-                                    data-is_active="{{ $u->is_active }}"
+                                    data-role="{{ $normalizedRole }}"
+                                    data-is_active="{{ $u->is_active ? '1' : '0' }}"
                                     data-update-url="{{ route('users.update', $u) }}"
                                     aria-label="Edit {{ $u->name }}"
                                 >
@@ -122,13 +129,14 @@
                     </div>
                 </div>
                 <div>
-                    <label class="form-label small fw-semibold">Role</label>
+                    <label class="form-label small fw-semibold">Hak Akses (Role)</label>
                     <select name="role" id="edit-role" class="form-select rounded-3">
                         @if(auth()->user()->role === 'developer')
                             <option value="developer">Developer Sistem</option>
                         @endif
-                        <option value="admin">Admin Sekolah</option>
-                        <option value="operator">Operator Inventaris</option>
+                        <option value="kepala_sekolah">Kepala Sekolah (Pantau &amp; Cetak Laporan)</option>
+                        <option value="tu">Tenaga Tata Usaha / TU (Akses Penuh)</option>
+                        <option value="guru">Guru Penanggung Jawab Aset (Kelola Barang)</option>
                     </select>
                 </div>
                 <div class="form-check">
@@ -201,13 +209,14 @@
                     </div>
                 </div>
                 <div>
-                    <label class="form-label small fw-semibold">Role *</label>
+                    <label class="form-label small fw-semibold">Hak Akses (Role) *</label>
                     <select name="role" class="form-select rounded-3">
                         @if(auth()->user()->role === 'developer')
                             <option value="developer">Developer Sistem</option>
                         @endif
-                        <option value="admin">Admin Sekolah</option>
-                        <option value="operator" selected>Operator Inventaris</option>
+                        <option value="kepala_sekolah">Kepala Sekolah (Pantau &amp; Cetak Laporan)</option>
+                        <option value="tu">Tenaga Tata Usaha / TU (Akses Penuh)</option>
+                        <option value="guru" selected>Guru Penanggung Jawab Aset (Kelola Barang)</option>
                     </select>
                 </div>
             </div>
@@ -228,7 +237,6 @@
             editModal.addEventListener('show.bs.modal', function (event) {
                 const button = event.relatedTarget;
                 
-                const id = button.getAttribute('data-id');
                 const name = button.getAttribute('data-name');
                 const email = button.getAttribute('data-email');
                 const nip = button.getAttribute('data-nip');
@@ -240,7 +248,7 @@
                 const form = document.getElementById('editUserForm');
                 form.action = updateUrl;
 
-                document.getElementById('editModalTitle').textContent = 'Edit Akun'
+                document.getElementById('editModalTitle').textContent = 'Edit Akun: ' + name;
                 document.getElementById('edit-name').value = name;
                 document.getElementById('edit-email').value = email;
                 document.getElementById('edit-nip').value = (nip && nip !== 'null') ? nip : '';

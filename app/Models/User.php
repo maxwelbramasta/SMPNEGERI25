@@ -34,17 +34,46 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Hak akses penuh pengelolaan user & identitas sekolah (Tenaga TU / Admin / Developer).
+     */
     public function canManageUsers(): bool
     {
-        return in_array($this->role, ['developer', 'admin'], true);
+        return in_array($this->role, ['developer', 'admin', 'tu'], true);
+    }
+
+    /**
+     * Hak akses tambah & ubah data inventaris (Tenaga TU & Guru Penanggung Jawab Aset).
+     */
+    public function canEditInventory(): bool
+    {
+        return in_array($this->role, ['developer', 'admin', 'tu', 'guru'], true);
+    }
+
+    /**
+     * Hak akses hapus permanen data inventaris (Khusus Tenaga TU / Admin / Developer).
+     */
+    public function canDeleteInventory(): bool
+    {
+        return in_array($this->role, ['developer', 'admin', 'tu'], true);
+    }
+
+    /**
+     * Mengecek apakah user adalah Kepala Sekolah (mode pantau & cetak laporan).
+     */
+    public function isKepalaSekolah(): bool
+    {
+        return $this->role === 'kepala_sekolah';
     }
 
     public function roleLabel(): string
     {
         return match ($this->role) {
             'developer' => 'Developer Sistem',
-            'admin' => 'Admin Sekolah',
-            default => 'Operator Inventaris',
+            'kepala_sekolah' => 'Kepala Sekolah',
+            'tu', 'admin' => 'Tenaga Tata Usaha (TU)',
+            'guru' => 'Guru Penanggung Jawab Aset',
+            default => 'Guru Penanggung Jawab Aset',
         };
     }
 }

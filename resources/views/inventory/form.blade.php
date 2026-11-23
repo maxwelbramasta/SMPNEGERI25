@@ -54,36 +54,13 @@
                     <input type="text" id="nomor_register" name="nomor_register" value="{{ old('nomor_register', $item->nomor_register) }}" required class="form-control rounded-3 font-mono-tabular" placeholder="0001">
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <label for="kode_rekening_belanja" class="form-label small fw-semibold">Kode Rekening Belanja *</label>
                     <input type="text" id="kode_rekening_belanja" name="kode_rekening_belanja" value="{{ old('kode_rekening_belanja', $item->kode_rekening_belanja) }}" required class="form-control rounded-3 font-mono-tabular">
                 </div>
-                <div class="col-md-4">
-                    <label for="tahun_perolehan" class="form-label small fw-semibold">Tahun Perolehan *</label>
-                    <input type="number" id="tahun_perolehan" name="tahun_perolehan" value="{{ old('tahun_perolehan', $item->tahun_perolehan ?? date('Y')) }}" min="1950" max="2100" required class="form-control rounded-3 font-mono-tabular">
-                </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <label for="asal_usul" class="form-label small fw-semibold">Asal Usul / Sumber Dana *</label>
                     <input type="text" id="asal_usul" name="asal_usul" value="{{ old('asal_usul', $item->asal_usul ?? 'BOS Pusat') }}" required class="form-control rounded-3">
-                </div>
-
-                <div class="col-md-2">
-                    <label for="jumlah" class="form-label small fw-semibold">Jumlah *</label>
-                    <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', $item->jumlah ?? 1) }}" min="1" required class="form-control rounded-3 font-mono-tabular">
-                </div>
-                <div class="col-md-2">
-                    <label for="satuan" class="form-label small fw-semibold">Satuan *</label>
-                    <input type="text" id="satuan" name="satuan" value="{{ old('satuan', $item->satuan ?? 'Unit') }}" required class="form-control rounded-3">
-                </div>
-                <div class="col-md-4">
-                    <label for="harga_satuan" class="form-label small fw-semibold">Harga Satuan (Rp) *</label>
-                    <input type="number" id="harga_satuan" name="harga_satuan" value="{{ old('harga_satuan', $item->harga_satuan ?? 0) }}" min="0" required class="form-control rounded-3 font-mono-tabular">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Total Harga (Otomatis)</label>
-                    <div id="totalHargaPreview" class="form-control rounded-3 font-mono-tabular fw-bold text-primary" style="background-color: var(--ios-surface-alt);">
-                        Rp {{ number_format((int) old('jumlah', $item->jumlah ?? 1) * (int) old('harga_satuan', $item->harga_satuan ?? 0), 0, ',', '.') }}
-                    </div>
                 </div>
 
                 <div class="col-md-4">
@@ -95,6 +72,31 @@
                     <input type="date" id="tanggal_spl" name="tanggal_spl" value="{{ old('tanggal_spl', $item->tanggal_spl?->format('Y-m-d')) }}" required class="form-control rounded-3">
                 </div>
                 <div class="col-md-4">
+                    <label for="tahun_perolehan" class="form-label small fw-semibold">
+                        Tahun Perolehan * <span class="fw-normal" style="color: var(--ios-muted);">(Otomatis dari Tgl SPL)</span>
+                    </label>
+                    <input type="number" id="tahun_perolehan" name="tahun_perolehan" value="{{ old('tahun_perolehan', $item->tahun_perolehan ?? date('Y')) }}" min="1950" max="2100" required class="form-control rounded-3 font-mono-tabular">
+                </div>
+
+                <div class="col-md-2">
+                    <label for="jumlah" class="form-label small fw-semibold">Jumlah *</label>
+                    <input type="number" id="jumlah" name="jumlah" value="{{ old('jumlah', $item->jumlah ?? 1) }}" min="1" required class="form-control rounded-3 font-mono-tabular">
+                </div>
+                <div class="col-md-2">
+                    <label for="satuan" class="form-label small fw-semibold">Satuan *</label>
+                    <input type="text" id="satuan" name="satuan" value="{{ old('satuan', $item->satuan ?? 'Unit') }}" required class="form-control rounded-3">
+                </div>
+                <div class="col-md-3">
+                    <label for="harga_satuan" class="form-label small fw-semibold">Harga Satuan (Rp) *</label>
+                    <input type="number" id="harga_satuan" name="harga_satuan" value="{{ old('harga_satuan', $item->harga_satuan ?? 0) }}" min="0" required class="form-control rounded-3 font-mono-tabular">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Total Harga (Otomatis)</label>
+                    <div id="totalHargaPreview" class="form-control rounded-3 font-mono-tabular fw-bold text-primary" style="background-color: var(--ios-surface-alt);">
+                        Rp {{ number_format((int) old('jumlah', $item->jumlah ?? 1) * (int) old('harga_satuan', $item->harga_satuan ?? 0), 0, ',', '.') }}
+                    </div>
+                </div>
+                <div class="col-md-2">
                     <label for="kondisi" class="form-label small fw-semibold">Kondisi Fisik *</label>
                     <select id="kondisi" name="kondisi" required class="form-select rounded-3">
                         <option value="B" {{ old('kondisi', $item->kondisi) === 'B' ? 'selected' : '' }}>Baik (B)</option>
@@ -144,6 +146,8 @@
         const satuanInput = document.getElementById('satuan');
         const kodeRekInput = document.getElementById('kode_rekening_belanja');
         const kodeBarangInput = document.getElementById('kode_barang');
+        const tanggalSplInput = document.getElementById('tanggal_spl');
+        const tahunPerolehanInput = document.getElementById('tahun_perolehan');
 
         function renderDynamicFields(kib) {
             const specs = dynamicFieldsMap[kib] || [];
@@ -200,6 +204,17 @@
             totalPreview.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(jml * hrg);
         }
 
+        function syncTahunFromSpl() {
+            if (!tanggalSplInput || !tahunPerolehanInput) return;
+            const val = tanggalSplInput.value; // Format: YYYY-MM-DD
+            if (val && val.length >= 4) {
+                const year = parseInt(val.substring(0, 4), 10);
+                if (!isNaN(year) && year >= 1950 && year <= 2100) {
+                    tahunPerolehanInput.value = year;
+                }
+            }
+        }
+
         kibSelect.addEventListener('change', function () {
             const k = kibSelect.value;
             renderDynamicFields(k);
@@ -209,6 +224,10 @@
                 if (!kodeBarangInput.value) kodeBarangInput.value = kibMeta[k].kode_prefix + '.001';
             }
         });
+
+        if (tanggalSplInput) {
+            tanggalSplInput.addEventListener('change', syncTahunFromSpl);
+        }
 
         jumlahInput.addEventListener('input', updateTotal);
         hargaInput.addEventListener('input', updateTotal);

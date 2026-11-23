@@ -102,6 +102,12 @@
         <td>Golongan Aset</td>
         <td>: {{ $meta['short'] }} ({{ $meta['title'] }})</td>
     </tr>
+    @if(!empty($dateFrom) || !empty($dateTo))
+        <tr>
+            <td>Periode Perolehan</td>
+            <td colspan="3">: <strong>{{ $periodLabel }}</strong></td>
+        </tr>
+    @endif
 </table>
 
 <table class="data-table">
@@ -146,7 +152,7 @@
             </tr>
         @empty
             <tr>
-                <td colspan="13" class="text-center">Tidak ada data inventaris pada KIB {{ $kib }}.</td>
+                <td colspan="13" class="text-center">Tidak ada data inventaris pada KIB {{ $kib }} untuk periode yang dipilih.</td>
             </tr>
         @endforelse
         <tr>

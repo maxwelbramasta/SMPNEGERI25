@@ -14,7 +14,7 @@ class UserManagementController extends Controller
     public function index(): View
     {
         $users = User::query()
-            ->orderByRaw("FIELD(role, 'developer', 'admin', 'operator')")
+            ->orderByRaw("FIELD(role, 'developer', 'kepala_sekolah', 'tu', 'admin', 'guru', 'operator')")
             ->orderBy('name')
             ->get();
 
@@ -27,8 +27,8 @@ class UserManagementController extends Controller
     {
         $currentUser = $request->user();
         $allowedRoles = $currentUser->role === 'developer'
-            ? ['developer', 'admin', 'operator']
-            : ['admin', 'operator'];
+            ? ['developer', 'kepala_sekolah', 'tu', 'guru']
+            : ['kepala_sekolah', 'tu', 'guru'];
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -76,8 +76,8 @@ class UserManagementController extends Controller
         }
 
         $allowedRoles = $currentUser->role === 'developer'
-            ? ['developer', 'admin', 'operator']
-            : ['admin', 'operator'];
+            ? ['developer', 'kepala_sekolah', 'tu', 'guru']
+            : ['kepala_sekolah', 'tu', 'guru'];
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],

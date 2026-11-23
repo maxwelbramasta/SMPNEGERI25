@@ -13,21 +13,93 @@
 
 namespace App\Models{
 /**
+ * @property int $id
+ * @property string $kib_type
+ * @property string $kode_barang
+ * @property string $nomor_register
+ * @property string $nama_barang
+ * @property string $kode_rekening_belanja
+ * @property int $tahun_perolehan
+ * @property string $asal_usul
+ * @property int $jumlah
+ * @property string $satuan
+ * @property int $harga_satuan
+ * @property int $total_harga
+ * @property string $nomor_spl
+ * @property \Illuminate\Support\Carbon $tanggal_spl
+ * @property string $kondisi
+ * @property string|null $lokasi
+ * @property array<array-key, mixed>|null $details
+ * @property string|null $keterangan
+ * @property int|null $created_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\User|null $creator
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory filterStrictKib(string $kibTab)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory globalSearch(?string $q)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereAsalUsul($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereDetails($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereHargaSatuan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereJumlah($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKeterangan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKibType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKodeBarang($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKodeRekeningBelanja($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKondisi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereLokasi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNamaBarang($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNomorRegister($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNomorSpl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereSatuan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereTahunPerolehan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereTanggalSpl($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereTotalHarga($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereUpdatedAt($value)
  */
 	class Inventory extends \Eloquent {}
 }
 
 namespace App\Models{
 /**
+ * @property int $id
+ * @property string $nama_sekolah
+ * @property string $npsn
+ * @property string $kode_lokasi
+ * @property string $alamat_sekolah
+ * @property string $kelurahan
+ * @property string $kecamatan
+ * @property string $kota
+ * @property string $provinsi
+ * @property string $kepala_sekolah_nama
+ * @property string $kepala_sekolah_nip
+ * @property string $pengurus_barang_nama
+ * @property string $pengurus_barang_nip
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereAlamatSekolah($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKecamatan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKelurahan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKepalaSekolahNama($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKepalaSekolahNip($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKodeLokasi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereKota($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereNamaSekolah($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereNpsn($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting wherePengurusBarangNama($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting wherePengurusBarangNip($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereProvinsi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|SchoolSetting whereUpdatedAt($value)
  */
 	class SchoolSetting extends \Eloquent {}
 }
@@ -40,6 +112,9 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $email_verified_at
  * @property string $password
  * @property string $role
+ * @property string|null $nip
+ * @property string|null $jabatan
+ * @property bool $is_active
  * @property string|null $remember_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -53,7 +128,10 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmail($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereEmailVerifiedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereIsActive($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereJabatan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereNip($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePassword($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRememberToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRole($value)

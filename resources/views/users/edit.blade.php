@@ -1,6 +1,17 @@
 @extends('layouts.app')
 
+@section('title', 'Edit Pengguna — SIP SMP Negeri 25 Kota Jambi')
+@section('page_title', 'Edit Pengguna')
+
 @section('content')
+@php
+    $currentRole = old('role', match ($user->role) {
+        'admin' => 'tu',
+        'operator' => 'guru',
+        default => $user->role,
+    });
+@endphp
+
 <div class="row mb-4 align-items-center">
     <div class="col-md-8">
         <h2 class="fw-bold mb-1">Edit Pengguna</h2>
@@ -35,7 +46,7 @@
                         <span class="input-group-text bg-transparent border-end-0 rounded-start-4"><i class="bi bi-envelope"></i></span>
                         <input type="email" name="email" class="form-control border-start-0 rounded-end-4 py-2 @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
                     </div>
-                    @error('email') <div class="text-danger small mt-1">{{ $message}}</div> @enderror
+                    @error('email') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                 </div>
 
                 <div class="row">
@@ -63,10 +74,11 @@
                         <span class="input-group-text bg-transparent border-end-0 rounded-start-4"><i class="bi bi-shield-lock"></i></span>
                         <select name="role" class="form-select border-start-0 rounded-end-4 py-2 @error('role') is-invalid @enderror" required>
                             @if(auth()->user()->role === 'developer')
-                                <option value="developer" {{ (old('role', $user->role) == 'developer') ? 'selected' : '' }}>Developer Sistem</option>
+                                <option value="developer" {{ $currentRole == 'developer' ? 'selected' : '' }}>Developer Sistem</option>
                             @endif
-                            <option value="admin" {{ (old('role', $user->role) == 'admin') ? 'selected' : '' }}>Admin Sekolah</option>
-                            <option value="operator" {{ (old('role', $user->role) == 'operator') ? 'selected' : '' }}>Operator Inventaris</option>
+                            <option value="kepala_sekolah" {{ $currentRole == 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah (Pantau &amp; Cetak Laporan)</option>
+                            <option value="tu" {{ $currentRole == 'tu' ? 'selected' : '' }}>Tenaga Tata Usaha / TU (Akses Penuh)</option>
+                            <option value="guru" {{ $currentRole == 'guru' ? 'selected' : '' }}>Guru Penanggung Jawab Aset (Kelola Barang)</option>
                         </select>
                     </div>
                     @error('role') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
@@ -74,6 +86,7 @@
 
                 <div class="mb-4">
                     <div class="form-check form-switch">
+                        <input type="hidden" name="is_active" value="0">
                         <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" {{ old('is_active', $user->is_active) ? 'checked' : '' }}>
                         <label class="form-check-label fw-bold small text-secondary" for="is_active">Akun Aktif</label>
                     </div>

@@ -1,3 +1,8 @@
+@php
+    $canEdit = auth()->user()?->canEditInventory() ?? false;
+    $canDelete = auth()->user()?->canDeleteInventory() ?? false;
+@endphp
+
 @if($items->isEmpty())
     <div class="p-5 text-center">
         <h2 class="h6 fw-bold mb-2">
@@ -13,7 +18,11 @@
             @elseif($search !== '' || $kondisi !== 'ALL' || $tahun !== 'ALL')
                 Ubah kata kunci pencarian di header atau atur ulang filter kondisi dan tahun.
             @else
-                Silakan tambahkan data inventaris baru untuk {{ $activeTab === 'ALL' ? 'KIB A–F' : 'KIB ' . $activeTab }}.
+                @if($canEdit)
+                    Silakan tambahkan data inventaris baru untuk {{ $activeTab === 'ALL' ? 'KIB A–F' : 'KIB ' . $activeTab }}.
+                @else
+                    Belum tersedia catatan aset untuk golongan ini.
+                @endif
             @endif
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-2">
@@ -33,7 +42,7 @@
                 <a href="{{ route('inventory.index', ['kib' => $activeTab]) }}" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 fw-semibold">
                     Atur Ulang Filter
                 </a>
-            @else
+            @elseif($canEdit)
                 <a href="{{ route('inventory.create', ['kib' => $activeTab === 'ALL' ? 'B' : $activeTab]) }}" class="btn btn-apple-primary">
                     Tambah Data {{ $activeTab === 'ALL' ? 'Inventaris' : 'KIB ' . $activeTab }}
                 </a>
@@ -54,7 +63,9 @@
                     <th class="py-3 px-3">SPL &amp; Tahun</th>
                     <th class="py-3 px-3 text-end">Nilai Perolehan</th>
                     <th class="py-3 px-3">Kondisi</th>
-                    <th class="py-3 px-3 text-end">Aksi</th>
+                    @if($canEdit || $canDelete)
+                        <th class="py-3 px-3 text-end">Aksi</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -94,18 +105,24 @@
                         <td class="px-3 fw-semibold {{ $item->kondisi === 'B' ? 'text-success' : ($item->kondisi === 'KB' ? 'text-warning' : 'text-danger') }}">
                             {{ $item->kondisiLabel() }}
                         </td>
-                        <td class="px-3 text-end text-nowrap">
-                            <a href="{{ route('inventory.edit', $item) }}" class="btn btn-sm btn-outline-primary rounded-3" aria-label="Edit {{ $item->nama_barang }}">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <form method="POST" action="{{ route('inventory.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Hapus {{ addslashes($item->nama_barang) }} dari KIB {{ $item->kib_type }}?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" aria-label="Hapus {{ $item->nama_barang }}">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </td>
+                        @if($canEdit || $canDelete)
+                            <td class="px-3 text-end text-nowrap">
+                                @if($canEdit)
+                                    <a href="{{ route('inventory.edit', $item) }}" class="btn btn-sm btn-outline-primary rounded-3" aria-label="Edit {{ $item->nama_barang }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                @endif
+                                @if($canDelete)
+                                    <form method="POST" action="{{ route('inventory.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Hapus {{ addslashes($item->nama_barang) }} dari KIB {{ $item->kib_type }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" aria-label="Hapus {{ $item->nama_barang }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            </td>
+                        @endif
                     </tr>
                 @endforeach
             </tbody>

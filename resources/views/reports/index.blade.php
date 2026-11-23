@@ -7,28 +7,56 @@
 <div class="d-flex flex-column gap-4">
     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
         <div>
-            <h1 class="h4 fw-bold mb-1">Cetak Laporan Resmi Dinas Pendidikan (DomPDF Landscape)</h1>
+            <h1 class="h4 fw-bold mb-1">Cetak Laporan PDF</h1>
             <p class="small mb-0" style="color: var(--ios-muted);">
-                Laporan tercetak murni terfilter per KIB sesuai blangko resmi pemerintah.
+                Laporan tercetak murni terfilter per KIB &amp; rentang tanggal perolehan (SPL) sesuai blangko resmi pemerintah.
             </p>
         </div>
         <div class="d-flex gap-2 flex-shrink-0">
-            <a href="{{ route('reports.pdf', ['kib' => $selectedKib, 'stream' => 1]) }}" target="_blank" class="btn btn-sm border rounded-3 fw-semibold px-3 py-2" style="background-color: var(--ios-surface); border-color: var(--ios-border) !important;">
+            <a href="{{ route('reports.pdf', array_filter(['kib' => $selectedKib, 'date_from' => $dateFrom, 'date_to' => $dateTo, 'stream' => 1])) }}" target="_blank" class="btn btn-sm border rounded-3 fw-semibold px-3 py-2" style="background-color: var(--ios-surface); border-color: var(--ios-border) !important;">
                 <i class="bi bi-eye me-1"></i> Pratinjau PDF
             </a>
-            <a href="{{ route('reports.pdf', ['kib' => $selectedKib]) }}" class="btn btn-apple-primary">
+            <a href="{{ route('reports.pdf', array_filter(['kib' => $selectedKib, 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}" class="btn btn-apple-primary">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Unduh PDF KIB {{ $selectedKib }}
             </a>
         </div>
     </div>
 
-    <!-- Pemilih KIB Murni -->
+    <!-- Pemilih KIB Murni (Mempertahankan filter tanggal saat pindah tab KIB) -->
     <div class="ios-tab-bar d-flex flex-wrap align-items-center gap-1">
-        @foreach($kibMeta as $code =>$meta)
-            <a href="{{ route('reports.index', ['kib' => $code]) }}" class="ios-tab-btn {{ $selectedKib ===$code ? 'active' : '' }}">
-                {{ $meta['short'] }} — {{$meta['title'] }}
+        @foreach($kibMeta as $code => $meta)
+            <a href="{{ route('reports.index', array_filter(['kib' => $code, 'date_from' => $dateFrom, 'date_to' => $dateTo])) }}" class="ios-tab-btn {{ $selectedKib === $code ? 'active' : '' }}">
+                {{ $meta['short'] }} — {{ $meta['title'] }}
             </a>
         @endforeach
+    </div>
+
+    <!-- Filter Rentang Tanggal Perolehan / SPL -->
+    <div class="ios-card p-3 p-md-4">
+        <form method="GET" action="{{ route('reports.index') }}" class="row g-3 align-items-end">
+            <input type="hidden" name="kib" value="{{ $selectedKib }}">
+
+            <div class="col-sm-6 col-md-4">
+                <label for="date_from" class="form-label small fw-semibold mb-1">Dari Tanggal SPL / Perolehan</label>
+                <input type="date" id="date_from" name="date_from" value="{{ $dateFrom }}" class="form-control form-control-sm rounded-3 font-mono-tabular">
+            </div>
+
+            <div class="col-sm-6 col-md-4">
+                <label for="date_to" class="form-label small fw-semibold mb-1">Sampai Tanggal SPL / Perolehan</label>
+                <input type="date" id="date_to" name="date_to" value="{{ $dateTo }}" class="form-control form-control-sm rounded-3 font-mono-tabular">
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-apple-primary btn-sm flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i> Terapkan Filter Tanggal
+                </button>
+                @if($dateFrom || $dateTo)
+                    <a href="{{ route('reports.index', ['kib' => $selectedKib]) }}" class="btn btn-sm btn-outline-secondary rounded-3 fw-semibold" title="Reset Filter Tanggal">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
     </div>
 
     <!-- Pratinjau Data yang Akan Dicetak -->
@@ -43,6 +71,13 @@
                     </div>
                 </div>
             </div>
+
+            @if($dateFrom || $dateTo)
+                <span class="badge rounded-pill text-bg-primary px-3 py-2 fw-semibold">
+                    <i class="bi bi-calendar-range me-1"></i>
+                    Periode: {{ $dateFrom ? \Illuminate\Support\Carbon::parse($dateFrom)->format('d/m/Y') : 'Awal' }} s.d. {{ $dateTo ? \Illuminate\Support\Carbon::parse($dateTo)->format('d/m/Y') : 'Sekarang' }}
+                </span>
+            @endif
         </div>
 
         <div class="table-responsive">
@@ -64,7 +99,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($items as $idx =>$item)
+                    @forelse($items as $idx => $item)
                         <tr>
                             <td class="text-center font-mono-tabular">{{ $idx + 1 }}</td>
                             <td class="fw-semibold">{{ $item->nama_barang }}</td>
@@ -73,15 +108,17 @@
                             <td class="font-mono-tabular">{{ $item->kode_rekening_belanja }}</td>
                             <td class="text-center font-mono-tabular">{{ $item->tahun_perolehan }}</td>
                             <td>{{ $item->spesifikasiRingkas() }}</td>
-                            <td class="text-end font-mono-tabular">{{ $item->jumlah }} {{$item->satuan }}</td>
+                            <td class="text-end font-mono-tabular">{{ $item->jumlah }} {{ $item->satuan }}</td>
                             <td class="text-end font-mono-tabular">Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}</td>
                             <td class="text-end font-mono-tabular fw-bold">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
-                            <td class="font-mono-tabular">{{ $item->nomor_spl }} ({{$item->tanggal_spl?->format('d/m/Y') }})</td>
+                            <td class="font-mono-tabular">{{ $item->nomor_spl }} ({{ $item->tanggal_spl?->format('d/m/Y') }})</td>
                             <td>{{ $item->kondisi }}</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="12" class="text-center py-4 text-secondary">Belum ada data pada KIB {{ $selectedKib }}.</td>
+                            <td colspan="12" class="text-center py-4 text-secondary">
+                                Tidak ada data pada KIB {{ $selectedKib }} untuk rentang tanggal yang dipilih.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
