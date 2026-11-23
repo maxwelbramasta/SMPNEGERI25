@@ -11,12 +11,18 @@ use Illuminate\View\View;
 
 class UserManagementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::query()
+        $query = User::query()
             ->orderByRaw("FIELD(role, 'developer', 'kepala_sekolah', 'tu', 'admin', 'guru', 'operator')")
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
+
+        // Sembunyikan akun developer dari daftar jika yang login bukan developer
+        if ($request->user()->role !== 'developer') {
+            $query->where('role', '!=', 'developer');
+        }
+
+        $users = $query->get();
 
         return view('users.index', [
             'users' => $users,
@@ -61,7 +67,7 @@ class UserManagementController extends Controller
         $currentUser = $request->user();
 
         if ($user->role === 'developer' && $currentUser->role !== 'developer') {
-            return redirect()->route('users.index')->withErrors(['user' => 'Hanya Developer yang dapat mengubah akun Developer.']);
+            return redirect()->route('users.index')->withErrors(['user' => 'Akses ditolak: Akun Developer hanya dapat dikelola oleh Developer.']);
         }
 
         return view('users.edit', compact('user'));
@@ -72,7 +78,7 @@ class UserManagementController extends Controller
         $currentUser = $request->user();
 
         if ($user->role === 'developer' && $currentUser->role !== 'developer') {
-            return back()->withErrors(['user' => 'Hanya Developer yang dapat mengubah akun Developer.']);
+            return back()->withErrors(['user' => 'Akses ditolak: Akun Developer hanya dapat diubah oleh Developer.']);
         }
 
         $allowedRoles = $currentUser->role === 'developer'
@@ -116,7 +122,7 @@ class UserManagementController extends Controller
         }
 
         if ($user->role === 'developer' && $currentUser->role !== 'developer') {
-            return back()->withErrors(['user' => 'Hanya Developer yang dapat menghapus akun Developer.']);
+            return back()->withErrors(['user' => 'Akses ditolak: Akun Developer hanya dapat dihapus oleh Developer.']);
         }
 
         $nama = $user->name;

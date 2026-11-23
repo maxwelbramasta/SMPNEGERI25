@@ -38,6 +38,7 @@
                                 'operator' => 'guru',
                                 default => $u->role,
                             };
+                            $isProtectedDeveloper = ($u->role === 'developer' && auth()->user()->role !== 'developer');
                         @endphp
                         <tr>
                             <td class="px-3">
@@ -53,38 +54,44 @@
                                 {{ $u->is_active ? 'Aktif' : 'Nonaktif' }}
                             </td>
                             <td class="px-3 text-end text-nowrap">
-                                {{-- Tombol Edit Modal --}}
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-outline-primary rounded-3 edit-btn"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editUserModal"
-                                    data-id="{{ $u->id }}"
-                                    data-name="{{ $u->name }}"
-                                    data-email="{{ $u->email }}"
-                                    data-nip="{{ $u->nip }}"
-                                    data-jabatan="{{ $u->jabatan }}"
-                                    data-role="{{ $normalizedRole }}"
-                                    data-is_active="{{ $u->is_active ? '1' : '0' }}"
-                                    data-update-url="{{ route('users.update', $u) }}"
-                                    aria-label="Edit {{ $u->name }}"
-                                >
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-
-                                {{-- Tombol Hapus Modal --}}
-                                @if($u->id !== auth()->id())
+                                @if($isProtectedDeveloper)
+                                    <span class="badge rounded-pill text-bg-secondary fw-normal px-2 py-1">
+                                        <i class="bi bi-lock-fill me-1"></i> Terproteksi
+                                    </span>
+                                @else
+                                    {{-- Tombol Edit Modal --}}
                                     <button
                                         type="button"
-                                        class="btn btn-sm btn-outline-danger rounded-3 delete-btn"
+                                        class="btn btn-sm btn-outline-primary rounded-3 edit-btn"
                                         data-bs-toggle="modal"
-                                        data-bs-target="#deleteUserModal"
+                                        data-bs-target="#editUserModal"
+                                        data-id="{{ $u->id }}"
                                         data-name="{{ $u->name }}"
-                                        data-delete-url="{{ route('users.destroy', $u) }}"
-                                        aria-label="Hapus {{ $u->name }}"
+                                        data-email="{{ $u->email }}"
+                                        data-nip="{{ $u->nip }}"
+                                        data-jabatan="{{ $u->jabatan }}"
+                                        data-role="{{ $normalizedRole }}"
+                                        data-is_active="{{ $u->is_active ? '1' : '0' }}"
+                                        data-update-url="{{ route('users.update', $u) }}"
+                                        aria-label="Edit {{ $u->name }}"
                                     >
-                                        <i class="bi bi-trash"></i>
+                                        <i class="bi bi-pencil"></i>
                                     </button>
+
+                                    {{-- Tombol Hapus Modal --}}
+                                    @if($u->id !== auth()->id())
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger rounded-3 delete-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteUserModal"
+                                            data-name="{{ $u->name }}"
+                                            data-delete-url="{{ route('users.destroy', $u) }}"
+                                            aria-label="Hapus {{ $u->name }}"
+                                        >
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    @endif
                                 @endif
                             </td>
                         </tr>
