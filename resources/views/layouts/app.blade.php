@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SMP Negeri 25 Kota Jambi')</title>
+    
+    <!-- Favicon Logo SMP 25 -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-smp.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -151,12 +155,13 @@
     <aside class="ios-sidebar d-none d-lg-flex flex-column justify-content-between p-3 sticky-top vh-100">
         <div>
             <div class="d-flex align-items-center gap-3 px-2 py-3 mb-3 border-bottom" style="border-color: var(--ios-border) !important;">
-                <div class="rounded-4 d-flex align-items-center justify-content-center text-white fw-bold" style="width:40px;height:40px;background:var(--ios-accent);">
-                    26
+                <!-- Logo SMP Negeri 25 Kota Jambi -->
+                <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden" style="width: 42px; height: 42px;">
+                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 25 Kota Jambi" class="w-100 h-100" style="object-fit: contain;">
                 </div>
                 <div class="min-w-0">
                     <div class="fw-bold small text-truncate">SMP Negeri 25 Kota Jambi</div>
-                    {{-- <div class="text-truncate" style="font-size: 11px; color: var(--ios-muted);">SMP Negeri 25 Kota Jambi</div> --}}
+                    <div class="text-truncate" style="font-size: 11px; color: var(--ios-muted);">Sistem Inventaris Sekolah</div>
                 </div>
             </div>
 
@@ -201,7 +206,10 @@
     <!-- Mobile Offcanvas Sidebar -->
     <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
         <div class="offcanvas-header border-bottom">
-            <h5 class="offcanvas-title fw-bold" id="mobileSidebarLabel">SIP SMPN 25 Jambi</h5>
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP 25" style="width: 30px; height: 30px; object-fit: contain;">
+                <h5 class="offcanvas-title fw-bold mb-0" id="mobileSidebarLabel">SIP SMPN 25 Jambi</h5>
+            </div>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column justify-content-between">
