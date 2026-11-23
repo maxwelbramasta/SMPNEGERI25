@@ -4,6 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk — SIP Inventaris SMP Negeri 25 Kota Jambi</title>
+
+    <!-- Favicon Logo SMP 25 -->
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-smp.png') }}">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,8 +36,9 @@
     <div class="card login-card p-4 p-sm-5">
         <div class="d-flex align-items-center justify-content-between mb-4">
             <div class="d-flex align-items-center gap-3">
-                <div class="rounded-4 bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width:46px;height:46px;">
-                    25
+                <!-- Logo SMP Negeri 25 Kota Jambi -->
+                <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden" style="width: 48px; height: 48px;">
+                    <img src="{{ asset('images/logo-smp.png') }}" alt="Logo SMP Negeri 25 Kota Jambi" class="w-100 h-100" style="object-fit: contain;">
                 </div>
                 <div>
                     <h1 class="h5 fw-bold mb-0">SIP Inventaris</h1>
@@ -77,11 +82,22 @@
 </div>
 
 <script>
-    document.getElementById('loginThemeBtn').addEventListener('click', function () {
-        const html = document.documentElement;
+    const themeBtn = document.getElementById('loginThemeBtn');
+    const html = document.documentElement;
+
+    function syncLoginIcon(theme) {
+        themeBtn.innerHTML = theme === 'dark'
+            ? '<i class="bi bi-sun-fill text-warning"></i>'
+            : '<i class="bi bi-moon-stars"></i>';
+    }
+
+    syncLoginIcon(html.getAttribute('data-bs-theme') || 'light');
+
+    themeBtn.addEventListener('click', function () {
         const next = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
         html.setAttribute('data-bs-theme', next);
         localStorage.setItem('sip_smpn25_bs_theme', next);
+        syncLoginIcon(next);
     });
 </script>
 </body>

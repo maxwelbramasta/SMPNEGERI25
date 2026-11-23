@@ -10,11 +10,30 @@
             font-size: 8.5px;
             color: #111827;
         }
-        .kop {
-            text-align: center;
-            border-bottom: 2px solid #000000;
+        .kop-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-bottom: 2.5px solid #000000;
             padding-bottom: 6px;
             margin-bottom: 8px;
+        }
+        .kop-table td {
+            vertical-align: middle;
+        }
+        .kop-logo-cell {
+            width: 65px;
+            text-align: left;
+            padding-bottom: 6px;
+        }
+        .kop-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+        }
+        .kop-text-cell {
+            text-align: center;
+            padding-bottom: 6px;
+            padding-right: 65px;
         }
         .kop-instansi { font-size: 11px; font-weight: bold; letter-spacing: 0.3px; }
         .kop-judul { font-size: 10px; font-weight: bold; margin-top: 2px; }
@@ -57,11 +76,18 @@
     </style>
 </head>
 <body>
-<div class="kop">
-    <div class="kop-instansi">PEMERINTAH KOTA JAMBI · DINAS PENDIDIKAN</div>
-    <div class="kop-judul">{{ $meta['official'] }}</div>
-    <div class="kop-sub">{{ $settings->nama_sekolah }} (NPSN: {{ $settings->npsn }}) — {{ $settings->alamat_sekolah }}</div>
-</div>
+<table class="kop-table">
+    <tr>
+        <td class="kop-logo-cell">
+            <img src="{{ public_path('images/logo-smp.png') }}" alt="Logo Sekolah" class="kop-logo">
+        </td>
+        <td class="kop-text-cell">
+            <div class="kop-instansi">PEMERINTAH KOTA JAMBI · DINAS PENDIDIKAN</div>
+            <div class="kop-judul">{{ $meta['official'] }}</div>
+            <div class="kop-sub">{{ $settings->nama_sekolah }} (NPSN: {{ $settings->npsn }}) — {{ $settings->alamat_sekolah }}</div>
+        </td>
+    </tr>
+</table>
 
 <table class="meta-table">
     <tr>

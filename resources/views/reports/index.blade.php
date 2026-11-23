@@ -24,20 +24,23 @@
 
     <!-- Pemilih KIB Murni -->
     <div class="ios-tab-bar d-flex flex-wrap align-items-center gap-1">
-        @foreach($kibMeta as $code => $meta)
-            <a href="{{ route('reports.index', ['kib' => $code]) }}" class="ios-tab-btn {{ $selectedKib === $code ? 'active' : '' }}">
-                {{ $meta['short'] }} — {{ $meta['title'] }}
+        @foreach($kibMeta as $code =>$meta)
+            <a href="{{ route('reports.index', ['kib' => $code]) }}" class="ios-tab-btn {{ $selectedKib ===$code ? 'active' : '' }}">
+                {{ $meta['short'] }} — {{$meta['title'] }}
             </a>
         @endforeach
     </div>
 
     <!-- Pratinjau Data yang Akan Dicetak -->
     <div class="ios-card p-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <div>
-                <h2 class="h6 fw-bold mb-0">{{ $kibMeta[$selectedKib]['official'] }}</h2>
-                <div class="small" style="color: var(--ios-muted);">
-                    {{ $settings->nama_sekolah }} · Kode Lokasi: {{ $settings->kode_lokasi }} · {{ $items->count() }} entri · Total: Rp {{ number_format($totalNilai, 0, ',', '.') }}
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <img src="{{ asset('images/logo-smp.png') }}" alt="Logo {{ $settings->nama_sekolah }}" style="width: 44px; height: 44px; object-fit: contain;" class="flex-shrink-0">
+                <div>
+                    <h2 class="h6 fw-bold mb-0">{{ $kibMeta[$selectedKib]['official'] }}</h2>
+                    <div class="small" style="color: var(--ios-muted);">
+                        {{ $settings->nama_sekolah }} · Kode Lokasi: {{ $settings->kode_lokasi }} · {{ $items->count() }} entri · Total: Rp {{ number_format($totalNilai, 0, ',', '.') }}
+                    </div>
                 </div>
             </div>
         </div>
@@ -61,7 +64,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($items as $idx => $item)
+                    @forelse($items as $idx =>$item)
                         <tr>
                             <td class="text-center font-mono-tabular">{{ $idx + 1 }}</td>
                             <td class="fw-semibold">{{ $item->nama_barang }}</td>
@@ -70,10 +73,10 @@
                             <td class="font-mono-tabular">{{ $item->kode_rekening_belanja }}</td>
                             <td class="text-center font-mono-tabular">{{ $item->tahun_perolehan }}</td>
                             <td>{{ $item->spesifikasiRingkas() }}</td>
-                            <td class="text-end font-mono-tabular">{{ $item->jumlah }} {{ $item->satuan }}</td>
+                            <td class="text-end font-mono-tabular">{{ $item->jumlah }} {{$item->satuan }}</td>
                             <td class="text-end font-mono-tabular">Rp {{ number_format($item->harga_satuan, 0, ',', '.') }}</td>
                             <td class="text-end font-mono-tabular fw-bold">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
-                            <td class="font-mono-tabular">{{ $item->nomor_spl }} ({{ $item->tanggal_spl?->format('d/m/Y') }})</td>
+                            <td class="font-mono-tabular">{{ $item->nomor_spl }} ({{$item->tanggal_spl?->format('d/m/Y') }})</td>
                             <td>{{ $item->kondisi }}</td>
                         </tr>
                     @empty
