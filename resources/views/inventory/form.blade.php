@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', ($isEdit ? 'Edit' : 'Tambah') . ' Data Inventaris — SIP SMP Negeri 25 Kota Jambi')
+@section('title', ($isEdit ? 'Edit' : 'Tambah') . ' Data Inventaris — SIP SMP Negeri 025 Jambi')
 @section('page_title', $isEdit ? 'Edit Data KIB ' . $item->kib_type : 'Kelola Data Inventaris')
 
 @section('content')
-<div class="d-flex flex-column gap-4" style="max-width: 1020px;">
+<div class="d-flex flex-column gap-4 w-100">
     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
         <div>
             <h1 class="h4 fw-bold mb-1">
@@ -14,7 +14,7 @@
                 Pilih golongan KIB agar kolom atribut spesifik menyesuaikan secara otomatis sesuai standar kedinasan.
             </p>
         </div>
-        <a href="{{ route('inventory.index', ['kib' => old('kib_type', $item->kib_type)]) }}" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 fw-semibold">
+        <a href="{{ route('inventory.index', ['kib' => old('kib_type', $item->kib_type)]) }}" class="btn btn-sm btn-outline-secondary rounded-3 px-3 py-2 fw-semibold flex-shrink-0">
             <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
         </a>
     </div>
@@ -206,7 +206,7 @@
 
         function syncTahunFromSpl() {
             if (!tanggalSplInput || !tahunPerolehanInput) return;
-            const val = tanggalSplInput.value; // Format: YYYY-MM-DD
+            const val = tanggalSplInput.value;
             if (val && val.length >= 4) {
                 const year = parseInt(val.substring(0, 4), 10);
                 if (!isNaN(year) && year >= 1950 && year <= 2100) {

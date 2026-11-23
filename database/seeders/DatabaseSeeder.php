@@ -13,10 +13,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $dev = User::updateOrCreate(
-            ['email' => 'dev@smpn25jambi.sch.id'],
+            ['email' => 'maxwelbramasta914@gmail.com'],
             [
-                'name' => 'Developer Sistem SIP',
-                'password' => Hash::make('Dev@2026!'),
+                'name' => 'Muhammad Maxwel Bramasta',
+                'password' => Hash::make('123456'),
                 'role' => 'developer',
                 'nip' => '-',
                 'jabatan' => 'Pengembang & Super Admin',
@@ -25,25 +25,37 @@ class DatabaseSeeder extends Seeder
         );
 
         User::updateOrCreate(
-            ['email' => 'admin@smpn25jambi.sch.id'],
+            ['email' => 'kepsek@gmail.com'],
             [
-                'name' => 'Rina Marlina, S.Pd.',
-                'password' => Hash::make('Admin@2026!'),
-                'role' => 'admin',
-                'nip' => '19840921 201001 2 014',
-                'jabatan' => 'Pengurus Barang Sekolah',
+                'name' => 'Elvira, S.Pd.',
+                'password' => Hash::make('123456'),
+                'role' => 'kepala_sekolah',
+                'nip' => '19750912 200604 2 011',
+                'jabatan' => 'Kepala SMP Negeri 25 Kota Jambi',
                 'is_active' => true,
             ]
         );
 
         User::updateOrCreate(
-            ['email' => 'operator@smpn25jambi.sch.id'],
+            ['email' => 'operator@gmail.com'],
             [
-                'name' => 'Budi Santoso, S.Kom.',
-                'password' => Hash::make('Operator@2026!'),
-                'role' => 'operator',
-                'nip' => '19910315 201903 1 008',
-                'jabatan' => 'Operator Aset & Sarpras',
+                'name' => 'Rina Marlina, S.Pd.',
+                'password' => Hash::make('123456'),
+                'role' => 'tu',
+                'nip' => '19840921 201001 2 014',
+                'jabatan' => 'Tenaga Tata Usaha / Pengurus Barang',
+                'is_active' => true,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'guru@gmail.com'],
+            [
+                'name' => 'Sefti Reza, A.Md.',
+                'password' => Hash::make('123456'),
+                'role' => 'guru',
+                'nip' => '19830907 200903 2 007',
+                'jabatan' => 'Guru Penanggung Jawab Aset & Sarpras',
                 'is_active' => true,
             ]
         );

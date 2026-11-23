@@ -24,18 +24,18 @@ class SchoolSetting extends Model
     public static function current(): self
     {
         return self::query()->first() ?? self::create([
-            'nama_sekolah' => 'SMP Negeri 25 Kota Jambi',
-            'npsn' => '10504525',
+            'nama_sekolah' => 'SMP Negeri 025 Jambi',
+            'npsn' => '10505784',
             'kode_lokasi' => '12.10.05.08.01.0025',
-            'alamat_sekolah' => 'Jl. Kapten Pattimura, Kel. Kenali Besar',
-            'kelurahan' => 'Kenali Besar',
-            'kecamatan' => 'Alam Barajo',
+            'alamat_sekolah' => 'Jl. Kopral Sardi RT. 25, Kel. Paal Lima, Kec. Kota Baru, Kota Jambi 36128',
+            'kelurahan' => 'Paal Lima',
+            'kecamatan' => 'Kota Baru',
             'kota' => 'Kota Jambi',
             'provinsi' => 'Jambi',
-            'kepala_sekolah_nama' => 'Drs. H. Ahmad Fauzi, M.Pd.',
-            'kepala_sekolah_nip' => '19680514 199412 1 002',
-            'pengurus_barang_nama' => 'Rina Marlina, S.Pd.',
-            'pengurus_barang_nip' => '19840921 201001 2 014',
+            'kepala_sekolah_nama' => 'Elvira, S.Pd.',
+            'kepala_sekolah_nip' => '19750912 200604 2 011',
+            'pengurus_barang_nama' => 'Sefti Reza, A.Md.',
+            'pengurus_barang_nip' => '19830907 200903 2 007',
         ]);
     }
 }

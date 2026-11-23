@@ -36,7 +36,7 @@ class AuthController extends Controller
             Auth::logout();
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Akun Anda berstatus nonaktif. Hubungi Admin atau Developer.']);
+                ->withErrors(['email' => 'Akun Anda berstatus nonaktif. Hubungi Tenaga Tata Usaha (TU) atau Developer.']);
         }
 
         $request->session()->regenerate();
