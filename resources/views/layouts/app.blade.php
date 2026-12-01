@@ -415,9 +415,13 @@
                 @if(auth()->user()->canEditInventory())
                     <a href="{{ route('inventory.create') }}" class="ios-nav-link {{ request()->routeIs('inventory.create', 'inventory.edit') ? 'active' : '' }}">
                         <i class="bi bi-plus-square-fill"></i>
-                        <span>Kelola Data</span>
+                        <span>Tambah Data</span>
                     </a>
                 @endif
+                <a href="{{ route('loans.index') }}" class="ios-nav-link {{ request()->routeIs('loans.*') ? 'active' : '' }}">
+    <i class="bi bi-arrow-left-right"></i>
+    <span>Peminjaman Aset</span>
+</a>
                 <a href="{{ route('reports.index') }}" class="ios-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     <i class="bi bi-printer-fill"></i>
                     <span>Cetak Laporan</span>

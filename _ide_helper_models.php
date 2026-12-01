@@ -15,11 +15,13 @@ namespace App\Models{
 /**
  * @property int $id
  * @property string $kib_type
+ * @property string $kategori_aset
  * @property string $kode_barang
  * @property string $nomor_register
  * @property string $nama_barang
  * @property string $kode_rekening_belanja
  * @property int $tahun_perolehan
+ * @property int $masa_aus
  * @property string $asal_usul
  * @property int $jumlah
  * @property string $satuan
@@ -47,12 +49,14 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereHargaSatuan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereJumlah($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKategoriAset($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKeterangan($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKibType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKodeBarang($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKodeRekeningBelanja($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereKondisi($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereLokasi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereMasaAus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNamaBarang($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNomorRegister($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereNomorSpl($value)
@@ -63,6 +67,79 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Inventory whereUpdatedAt($value)
  */
 	class Inventory extends \Eloquent {}
+}
+
+namespace App\Models{
+/**
+ * @property int $id
+ * @property int $inventory_id
+ * @property int $inventory_unit_id
+ * @property string $nama_peminjam
+ * @property string|null $jabatan_peminjam
+ * @property string|null $keperluan
+ * @property \Illuminate\Support\Carbon $tanggal_pinjam
+ * @property \Illuminate\Support\Carbon|null $tanggal_kembali
+ * @property string $kondisi_sebelum
+ * @property string|null $kondisi_sesudah
+ * @property string $status
+ * @property string|null $catatan
+ * @property int|null $created_by
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User|null $creator
+ * @property-read \App\Models\Inventory $inventory
+ * @property-read \App\Models\InventoryUnit $unit
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereCatatan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereInventoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereInventoryUnitId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereJabatanPeminjam($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereKeperluan($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereKondisiSebelum($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereKondisiSesudah($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereNamaPeminjam($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereTanggalKembali($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereTanggalPinjam($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryLoan whereUpdatedAt($value)
+ */
+	class InventoryLoan extends \Eloquent {}
+}
+
+namespace App\Models{
+/**
+ * @property int $id
+ * @property int $inventory_id
+ * @property int $unit_number
+ * @property string $kode_unit
+ * @property string $kondisi
+ * @property string $status_pinjam
+ * @property string|null $catatan_unit
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\InventoryLoan|null $activeLoan
+ * @property-read \App\Models\Inventory $inventory
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\InventoryLoan> $loans
+ * @property-read int|null $loans_count
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereCatatanUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereInventoryId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereKodeUnit($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereKondisi($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereStatusPinjam($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereUnitNumber($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|InventoryUnit whereUpdatedAt($value)
+ */
+	class InventoryUnit extends \Eloquent {}
 }
 
 namespace App\Models{

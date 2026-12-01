@@ -5,16 +5,19 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Inventory extends Model
 {
     protected $fillable = [
         'kib_type',
+        'kategori_aset',
         'kode_barang',
         'nomor_register',
         'nama_barang',
         'kode_rekening_belanja',
         'tahun_perolehan',
+        'masa_aus',
         'asal_usul',
         'jumlah',
         'satuan',
@@ -33,6 +36,7 @@ class Inventory extends Model
     {
         return [
             'tahun_perolehan' => 'integer',
+            'masa_aus' => 'integer',
             'jumlah' => 'integer',
             'harga_satuan' => 'integer',
             'total_harga' => 'integer',
@@ -46,66 +50,205 @@ class Inventory extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function units(): HasMany
+    {
+        return $this->hasMany(InventoryUnit::class)->orderBy('unit_number');
+    }
+
+    public function loans(): HasMany
+    {
+        return $this->hasMany(InventoryLoan::class)->latest('tanggal_pinjam');
+    }
+
+    /**
+     * Tentukan kategori Sarana vs Prasarana secara default dari golongan KIB.
+     */
+    public static function defaultKategoriFromKib(string $kibType): string
+    {
+        return in_array(strtoupper($kibType), ['A', 'C', 'D', 'F'], true)
+            ? 'Prasarana'
+            : 'Sarana';
+    }
+
+    /**
+     * Sinkronisasi jumlah unit dengan kode unik otomatis per unit.
+     */
+    public function syncUnits(): void
+    {
+        $targetCount = max(1, (int) $this->jumlah);
+        $existingUnits = $this->units()->get()->keyBy('unit_number');
+
+        for ($i = 1; $i <= $targetCount; $i++) {
+            $kodeUnik = sprintf(
+                '%s-%s-U%03d',
+                $this->kode_barang,
+                str_pad($this->nomor_register, 4, '0', STR_PAD_LEFT),
+                $i
+            );
+
+            if ($existingUnits->has($i)) {
+                $unit = $existingUnits->get($i);
+                if ($unit->kode_unit !== $kodeUnik) {
+                    $unit->update(['kode_unit' => $kodeUnik]);
+                }
+            } else {
+                InventoryUnit::create([
+                    'inventory_id' => $this->id,
+                    'unit_number' => $i,
+                    'kode_unit' => $kodeUnik,
+                    'kondisi' => $this->kondisi ?? 'B',
+                    'status_pinjam' => 'Tersedia',
+                ]);
+            }
+        }
+
+        // Hapus unit berlebih hanya jika berstatus Tersedia (tidak sedang dipinjam)
+        $this->units()
+            ->where('unit_number', '>', $targetCount)
+            ->where('status_pinjam', 'Tersedia')
+            ->delete();
+    }
+
+    /**
+     * Perbarui kondisi agregat induk berdasarkan kondisi unit-unit di dalamnya.
+     */
+    public function refreshAggregateKondisi(): void
+    {
+        $units = $this->units()->get();
+        if ($units->isEmpty()) {
+            return;
+        }
+
+        $total = $units->count();
+        $baik = $units->where('kondisi', 'B')->count();
+        $rb = $units->where('kondisi', 'RB')->count();
+
+        $kondisiInduk = 'B';
+        if ($rb === $total) {
+            $kondisiInduk = 'RB';
+        } elseif ($baik < $total) {
+            $kondisiInduk = 'KB';
+        }
+
+        $this->update([
+            'jumlah' => $total,
+            'total_harga' => $total * (int) $this->harga_satuan,
+            'kondisi' => $kondisiInduk,
+        ]);
+    }
+
+    /**
+     * Informasi Masa Aus / Umur Ekonomis Aset.
+     */
+    public function tahunHabisAus(): int
+    {
+        return (int) $this->tahun_perolehan + max(1, (int) ($this->masa_aus ?? 5));
+    }
+
+    public function statusMasaAus(): array
+    {
+        $tahunHabis = $this->tahunHabisAus();
+        $tahunSekarang = (int) date('Y');
+        $sisa = $tahunHabis - $tahunSekarang;
+
+        if ($sisa < 0) {
+            return [
+                'expired' => true,
+                'label' => 'Lewat Masa Aus (' . abs($sisa) . ' thn lalu)',
+                'tahun_habis' => $tahunHabis,
+                'badge_class' => 'text-danger',
+            ];
+        }
+
+        if ($sisa === 0) {
+            return [
+                'expired' => false,
+                'label' => 'Habis Tahun Ini (' . $tahunHabis . ')',
+                'tahun_habis' => $tahunHabis,
+                'badge_class' => 'text-warning',
+            ];
+        }
+
+        return [
+            'expired' => false,
+            'label' => 'Sisa ' . $sisa . ' thn (s.d. ' . $tahunHabis . ')',
+            'tahun_habis' => $tahunHabis,
+            'badge_class' => 'text-success',
+        ];
+    }
+
     public static function kibMeta(): array
     {
         return [
             'A' => [
                 'code' => 'A',
                 'short' => 'KIB A',
+                'kategori' => 'Prasarana',
                 'title' => 'Tanah',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) A — TANAH',
-                'desc' => 'Aset tanah pekarangan sekolah, lapangan olahraga, dan lahan hak pakai.',
+                'desc' => 'Prasarana aset tanah pekarangan sekolah, lapangan olahraga, dan lahan hak pakai.',
                 'satuan' => 'Bidang',
+                'masa_aus' => 50,
                 'kode_prefix' => '1.3.1.01.01.01',
                 'rekening' => '5.2.01.01.01.0001',
             ],
             'B' => [
                 'code' => 'B',
                 'short' => 'KIB B',
+                'kategori' => 'Sarana',
                 'title' => 'Peralatan & Mesin',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) B — PERALATAN DAN MESIN',
-                'desc' => 'Perangkat TIK, elektronik, mebelair kelas, alat laboratorium, dan kendaraan dinas.',
+                'desc' => 'Sarana perangkat TIK, elektronik, mebelair kelas, alat laboratorium, dan kendaraan dinas.',
                 'satuan' => 'Unit',
+                'masa_aus' => 5,
                 'kode_prefix' => '1.3.2.10.01.02',
                 'rekening' => '5.2.02.05.02.0001',
             ],
             'C' => [
                 'code' => 'C',
                 'short' => 'KIB C',
+                'kategori' => 'Prasarana',
                 'title' => 'Gedung & Bangunan',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) C — GEDUNG DAN BANGUNAN',
-                'desc' => 'Gedung ruang kelas, laboratorium, perpustakaan, kantor tata usaha, dan musholla.',
+                'desc' => 'Prasarana gedung ruang kelas, laboratorium, perpustakaan, kantor TU, dan musholla.',
                 'satuan' => 'Unit',
+                'masa_aus' => 20,
                 'kode_prefix' => '1.3.3.01.01.10',
                 'rekening' => '5.2.03.01.01.0010',
             ],
             'D' => [
                 'code' => 'D',
                 'short' => 'KIB D',
+                'kategori' => 'Prasarana',
                 'title' => 'Jalan, Irigasi & Jaringan',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) D — JALAN, IRIGASI DAN JARINGAN',
-                'desc' => 'Jalan paving lingkungan, drainase, instalasi air bersih, dan jaringan internet kampus.',
+                'desc' => 'Prasarana jalan paving lingkungan, drainase, instalasi air bersih, dan jaringan internet kampus.',
                 'satuan' => 'Paket',
+                'masa_aus' => 10,
                 'kode_prefix' => '1.3.4.01.01.05',
                 'rekening' => '5.2.04.01.01.0005',
             ],
             'E' => [
                 'code' => 'E',
                 'short' => 'KIB E',
+                'kategori' => 'Sarana',
                 'title' => 'Aset Tetap Lainnya',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) E — ASET TETAP LAINNYA',
-                'desc' => 'Koleksi buku perpustakaan, alat kesenian daerah, properti budaya, dan alat olahraga.',
+                'desc' => 'Sarana koleksi buku perpustakaan, alat kesenian daerah, properti budaya, dan alat olahraga.',
                 'satuan' => 'Eksemplar',
+                'masa_aus' => 5,
                 'kode_prefix' => '1.3.5.01.01.01',
                 'rekening' => '5.2.05.01.01.0001',
             ],
             'F' => [
                 'code' => 'F',
                 'short' => 'KIB F',
+                'kategori' => 'Prasarana',
                 'title' => 'Konstruksi Dalam Pengerjaan',
                 'official' => 'KARTU INVENTARIS BARANG (KIB) F — KONSTRUKSI DALAM PENGERJAAN',
-                'desc' => 'Pembangunan atau rehabilitasi fisik sekolah yang masih dalam tahap pengerjaan.',
+                'desc' => 'Prasarana pembangunan atau rehabilitasi fisik sekolah yang masih dalam tahap pengerjaan.',
                 'satuan' => 'Paket',
+                'masa_aus' => 20,
                 'kode_prefix' => '1.3.6.01.01.01',
                 'rekening' => '5.2.03.01.01.0025',
             ],
@@ -118,7 +261,7 @@ class Inventory extends Model
             'A' => [
                 ['key' => 'luasM2', 'label' => 'Luas Tanah (m²)', 'type' => 'number', 'required' => true, 'col' => 6, 'placeholder' => '12500'],
                 ['key' => 'hakTanah', 'label' => 'Status Hak Tanah', 'type' => 'select', 'required' => true, 'col' => 6, 'options' => ['Hak Pakai', 'Hak Milik', 'Hak Pengelolaan', 'Tanah Kas Daerah']],
-                ['key' => 'letakAlamat', 'label' => 'Letak / Alamat Lengkap', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Jl. Kapten Pattimura, Alam Barajo, Kota Jambi'],
+                ['key' => 'letakAlamat', 'label' => 'Letak / Alamat Lengkap', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Jl. Kopral Sardi RT. 25, Kel. Paal Lima, Kec. Kota Baru'],
                 ['key' => 'nomorSertifikat', 'label' => 'Nomor Sertifikat', 'type' => 'text', 'required' => true, 'col' => 6, 'placeholder' => 'HP.05.01.12.0025'],
                 ['key' => 'tanggalSertifikat', 'label' => 'Tanggal Sertifikat', 'type' => 'date', 'required' => false, 'col' => 6, 'placeholder' => ''],
                 ['key' => 'penggunaan', 'label' => 'Penggunaan / Peruntukan', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Kompleks Gedung Sekolah & Lapangan'],
@@ -139,7 +282,7 @@ class Inventory extends Model
                 ['key' => 'beton', 'label' => 'Konstruksi Beton', 'type' => 'select', 'required' => true, 'col' => 6, 'options' => ['Beton', 'Tidak']],
                 ['key' => 'luasLantaiM2', 'label' => 'Luas Lantai (m²)', 'type' => 'number', 'required' => true, 'col' => 6, 'placeholder' => '480'],
                 ['key' => 'luasTanahM2', 'label' => 'Luas Tanah Tapak (m²)', 'type' => 'number', 'required' => false, 'col' => 6, 'placeholder' => '520'],
-                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Gedung', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Blok A Kompleks SMPN 25 Kota Jambi'],
+                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Gedung', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Blok A Kompleks SMP Negeri 25 Kota Jambi'],
                 ['key' => 'nomorDokumen', 'label' => 'Nomor Dokumen Gedung (IMB/PBG)', 'type' => 'text', 'required' => false, 'col' => 6, 'placeholder' => '640/088/PBG/2023'],
                 ['key' => 'tanggalDokumen', 'label' => 'Tanggal Dokumen Gedung', 'type' => 'date', 'required' => false, 'col' => 6, 'placeholder' => ''],
                 ['key' => 'statusTanah', 'label' => 'Status Tanah', 'type' => 'text', 'required' => true, 'col' => 6, 'placeholder' => 'Tanah Milik Pemerintah Kota Jambi'],
@@ -150,7 +293,7 @@ class Inventory extends Model
                 ['key' => 'panjangM', 'label' => 'Panjang (m)', 'type' => 'number', 'required' => true, 'col' => 6, 'placeholder' => '120'],
                 ['key' => 'lebarM', 'label' => 'Lebar (m)', 'type' => 'number', 'required' => false, 'col' => 6, 'placeholder' => '6'],
                 ['key' => 'luasM2', 'label' => 'Luas (m²)', 'type' => 'number', 'required' => false, 'col' => 6, 'placeholder' => '720'],
-                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Jaringan', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Halaman Utama SMPN 25 Kota Jambi'],
+                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Jaringan', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Halaman Utama SMP Negeri 25 Kota Jambi'],
                 ['key' => 'nomorDokumen', 'label' => 'Nomor Dokumen', 'type' => 'text', 'required' => false, 'col' => 6, 'placeholder' => '620/041/BAST/2024'],
                 ['key' => 'tanggalDokumen', 'label' => 'Tanggal Dokumen', 'type' => 'date', 'required' => false, 'col' => 6, 'placeholder' => ''],
                 ['key' => 'statusTanah', 'label' => 'Status Tanah', 'type' => 'text', 'required' => true, 'col' => 6, 'placeholder' => 'Tanah Milik Pemerintah Kota Jambi'],
@@ -172,7 +315,7 @@ class Inventory extends Model
                 ['key' => 'beton', 'label' => 'Konstruksi Beton', 'type' => 'select', 'required' => true, 'col' => 4, 'options' => ['Beton', 'Tidak']],
                 ['key' => 'luasM2', 'label' => 'Luas Rencana (m²)', 'type' => 'number', 'required' => true, 'col' => 6, 'placeholder' => '144'],
                 ['key' => 'persentaseProgres', 'label' => 'Progres Konstruksi (%)', 'type' => 'number', 'required' => true, 'col' => 6, 'placeholder' => '65'],
-                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Pekerjaan', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Sayap Timur SMPN 25 Kota Jambi'],
+                ['key' => 'letakLokasi', 'label' => 'Letak / Lokasi Pekerjaan', 'type' => 'text', 'required' => true, 'col' => 12, 'placeholder' => 'Sayap Timur SMP Negeri 25 Kota Jambi'],
                 ['key' => 'tanggalMulai', 'label' => 'Tanggal Mulai Pekerjaan', 'type' => 'date', 'required' => true, 'col' => 6, 'placeholder' => ''],
                 ['key' => 'nomorDokumen', 'label' => 'Nomor Kontrak / SPK', 'type' => 'text', 'required' => true, 'col' => 6, 'placeholder' => '027/SPK-KDP/DISDIK/2026'],
                 ['key' => 'statusTanah', 'label' => 'Status Tanah', 'type' => 'text', 'required' => true, 'col' => 6, 'placeholder' => 'Tanah Milik Pemerintah Kota Jambi'],
@@ -211,11 +354,13 @@ class Inventory extends Model
             $like = '%' . $term . '%';
             $sub->where('nama_barang', 'like', $like)
                 ->orWhere('kode_barang', 'like', $like)
+                ->orWhere('kategori_aset', 'like', $like)
                 ->orWhere('lokasi', 'like', $like)
                 ->orWhere('nomor_register', 'like', $like)
                 ->orWhere('kode_rekening_belanja', 'like', $like)
                 ->orWhere('nomor_spl', 'like', $like)
-                ->orWhere('details', 'like', $like);
+                ->orWhere('details', 'like', $like)
+                ->orWhereHas('units', fn (Builder $u) => $u->where('kode_unit', 'like', $like));
         });
     }
 
