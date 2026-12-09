@@ -14,6 +14,7 @@ class InventoryLoan extends Model
         'jabatan_peminjam',
         'keperluan',
         'tanggal_pinjam',
+        'rencana_kembali',
         'tanggal_kembali',
         'kondisi_sebelum',
         'kondisi_sesudah',
@@ -26,6 +27,7 @@ class InventoryLoan extends Model
     {
         return [
             'tanggal_pinjam' => 'datetime',
+            'rencana_kembali' => 'datetime',
             'tanggal_kembali' => 'datetime',
         ];
     }
@@ -53,5 +55,53 @@ class InventoryLoan extends Model
             'RB' => 'Rusak Berat (RB)',
             default => '-',
         };
+    }
+
+    /**
+     * Hitung keterlambatan murni dalam satuan hari kalender (bukan menit/jam).
+     * Mengembalikan 0 jika kembali pada hari yang sama atau sebelum tanggal rencana kembali.
+     */
+    public function getHariTerlambat(): int
+    {
+        if (! $this->rencana_kembali) {
+            return 0;
+        }
+
+        $batasHari = $this->rencana_kembali->copy()->startOfDay();
+        $pembandingHari = ($this->status === 'Dikembalikan' && $this->tanggal_kembali)
+            ? $this->tanggal_kembali->copy()->startOfDay()
+            : now()->startOfDay();
+
+        if ($pembandingHari->lte($batasHari)) {
+            return 0;
+        }
+
+        return (int) $batasHari->diffInDays($pembandingHari);
+    }
+
+    /**
+     * Label teks status ketepatan waktu pengembalian untuk tabel & laporan.
+     */
+    public function statusKetepatanWaktu(): string
+    {
+        if (! $this->rencana_kembali) {
+            return $this->status === 'Dikembalikan' ? 'Tepat Waktu' : 'Belum Ditentukan';
+        }
+
+        $hariTelat = $this->getHariTerlambat();
+
+        if ($this->status === 'Dikembalikan') {
+            return $hariTelat > 0 ? "Telat {$hariTelat} Hari" : 'Tepat Waktu';
+        }
+
+        if ($hariTelat > 0) {
+            return "Telat {$hariTelat} Hari (Belum Kembali)";
+        }
+
+        if ($this->rencana_kembali->isToday()) {
+            return 'Jatuh Tempo Hari Ini';
+        }
+
+        return 'Dalam Masa Pinjam';
     }
 }

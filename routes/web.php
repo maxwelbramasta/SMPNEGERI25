@@ -33,8 +33,11 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('role:developer,admin,tu')
         ->name('inventory.destroy');
 
-    // Peminjaman & Pengembalian Unit Aset
+    // Peminjaman, Pengembalian & Laporan Peminjaman Unit Aset
     Route::get('/peminjaman', [InventoryLoanController::class, 'index'])->name('loans.index');
+    Route::get('/peminjaman/laporan/pdf', [InventoryLoanController::class, 'pdf'])->name('loans.pdf');
+    Route::get('/peminjaman/laporan/excel', [InventoryLoanController::class, 'excel'])->name('loans.excel');
+
     Route::middleware('role:developer,admin,tu,guru')->group(function (): void {
         Route::post('/peminjaman', [InventoryLoanController::class, 'store'])->name('loans.store');
         Route::put('/peminjaman/{loan}/kembali', [InventoryLoanController::class, 'returnUnit'])->name('loans.return');

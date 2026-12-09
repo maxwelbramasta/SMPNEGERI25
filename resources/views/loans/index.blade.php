@@ -21,41 +21,58 @@
     ])->values();
 @endphp
 <div class="d-flex flex-column gap-4">
-    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <div>
             <h1 class="h4 fw-bold mb-1">Peminjaman &amp; Pengembalian Unit Aset</h1>
             <p class="small mb-0" style="color: var(--ios-muted);">
-                Catat unit sarana yang dipinjam (satuan maupun banyak unit/barang sekaligus).
+                Catat peminjaman unit sarana (otomatis waktu saat ini + rencana tanggal kembali), pantau keterlambatan (hitungan hari), dan cetak laporan peminjaman.
             </p>
         </div>
-        @if($canLoan)
-            <button type="button" class="btn btn-apple-primary flex-shrink-0" data-bs-toggle="modal" data-bs-target="#createLoanModal">
-                <i class="bi bi-plus-lg me-1"></i> Catat Peminjaman Baru
-            </button>
-        @endif
+
+        <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+            <a href="{{ route('loans.excel', ['status' => $statusFilter]) }}" class="btn btn-outline-success rounded-pill px-3 fw-semibold">
+                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            </a>
+            <a href="{{ route('loans.pdf', ['status' => $statusFilter]) }}" target="_blank" class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
+                <i class="bi bi-printer me-1"></i> Cetak Laporan PDF
+            </a>
+            @if($canLoan)
+                <button type="button" class="btn btn-apple-primary" data-bs-toggle="modal" data-bs-target="#createLoanModal">
+                    <i class="bi bi-plus-lg me-1"></i> Catat Peminjaman Baru
+                </button>
+            @endif
+        </div>
     </div>
 
     <!-- KPI Ringkasan Peminjaman -->
     <div class="row g-3">
-        <div class="col-6 col-md-4">
+        <div class="col-6 col-md-3">
             <div class="ios-card p-3">
                 <div class="small" style="color: var(--ios-muted);">Sedang Dipinjam</div>
                 <div class="h4 fw-bold font-mono-tabular text-warning mb-0 mt-1">
                     {{ $countDipinjam }} Unit
-                    <span class="fs-6 fw-normal text-muted">({{ $activeGroupsCount }} Transaksi)</span>
+                    <span class="fs-6 fw-normal text-muted">({{ $activeGroupsCount }})</span>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-md-4">
+        <div class="col-6 col-md-3">
+            <div class="ios-card p-3">
+                <div class="small" style="color: var(--ios-muted);">Terlambat Dikembalikan</div>
+                <div class="h4 fw-bold font-mono-tabular {{ $overdueGroupsCount > 0 ? 'text-danger' : 'text-muted' }} mb-0 mt-1">
+                    {{ $overdueGroupsCount }} Transaksi
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
             <div class="ios-card p-3">
                 <div class="small" style="color: var(--ios-muted);">Sudah Dikembalikan</div>
                 <div class="h4 fw-bold font-mono-tabular text-success mb-0 mt-1">
                     {{ $returnedGroupsCount }} Transaksi
-                    <span class="fs-6 fw-normal text-muted">({{ $countDikembalikan }} Unit)</span>
+                    <span class="fs-6 fw-normal text-muted">({{ $countDikembalikan }})</span>
                 </div>
             </div>
         </div>
-        <div class="col-12 col-md-4">
+        <div class="col-6 col-md-3">
             <div class="ios-card p-3">
                 <div class="small" style="color: var(--ios-muted);">Unit Sarana Siap Dipinjam</div>
                 <div class="h4 fw-bold font-mono-tabular text-primary mb-0 mt-1">{{ $totalAvailableUnits }} Unit</div>
@@ -88,22 +105,23 @@
                 <table class="table table-hover align-middle mb-0 small">
                     <thead style="background-color: var(--ios-surface-alt);">
                         <tr class="text-uppercase" style="font-size: 11px; color: var(--ios-muted);">
-                            <th class="py-3 px-3" style="min-width: 280px;">Daftar Barang &amp; Kode Unit</th>
+                            <th class="py-3 px-3" style="min-width: 260px;">Daftar Barang &amp; Kode Unit</th>
                             <th class="py-3 px-3">Peminjam &amp; Keperluan</th>
-                            <th class="py-3 px-3">Waktu Pinjam &amp; Kembali</th>
+                            <th class="py-3 px-3">Jadwal Pinjam, Rencana &amp; Kembali</th>
                             <th class="py-3 px-3">Kondisi Sebelum → Sesudah</th>
-                            <th class="py-3 px-3">Status</th>
+                            <th class="py-3 px-3">Status &amp; Ketepatan Waktu</th>
                             @if($canLoan)
                                 <th class="py-3 px-3 text-end">Aksi</th>
                             @endif
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($loanGroups as $groupIdx => $group)
+                        @foreach($loanGroups as $group)
                             @php
                                 /** @var \App\Models\InventoryLoan $anchorLoan */
                                 $anchorLoan = $group['anchor_loan'];
                                 $modalId = 'returnBatchModal' . $anchorLoan->id;
+                                $hariTelat = $group['hari_terlambat'];
                             @endphp
                             <tr>
                                 <td class="px-3 py-3">
@@ -170,10 +188,19 @@
                                 </td>
 
                                 <td class="px-3 font-mono-tabular">
-                                    <div><span class="text-muted">Pinjam:</span> {{ $group['tanggal_pinjam']?->format('d/m/Y H:i') }}</div>
                                     <div>
-                                        <span class="text-muted">Kembali:</span>
-                                        {{ $group['tanggal_kembali'] ? $group['tanggal_kembali']->format('d/m/Y H:i') : 'Belum dikembalikan' }}
+                                        <span class="text-muted">Pinjam:</span>
+                                        {{ $group['tanggal_pinjam']?->format('d/m/Y H:i:s') }}
+                                    </div>
+                                    <div>
+                                        <span class="text-muted">Rencana Kembali:</span>
+                                        <strong class="{{ $group['status'] === 'Dipinjam' && $hariTelat > 0 ? 'text-danger' : '' }}">
+                                            {{ $group['rencana_kembali'] ? $group['rencana_kembali']->format('d/m/Y H:i') : '-' }}
+                                        </strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted">Aktual Kembali:</span>
+                                        {{ $group['tanggal_kembali'] ? $group['tanggal_kembali']->format('d/m/Y H:i:s') : 'Belum dikembalikan' }}
                                     </div>
                                 </td>
 
@@ -193,15 +220,36 @@
                                 </td>
 
                                 <td class="px-3">
-                                    @if($group['status'] === 'Dipinjam')
-                                        <span class="badge rounded-pill text-bg-warning">
-                                            Sedang Dipinjam ({{ $group['total_units'] }} Unit)
-                                        </span>
-                                    @else
-                                        <span class="badge rounded-pill text-bg-success">
-                                            Dikembalikan ({{ $group['total_units'] }} Unit)
-                                        </span>
-                                    @endif
+                                    <div class="d-flex flex-column align-items-start gap-1">
+                                        @if($group['status'] === 'Dipinjam')
+                                            <span class="badge rounded-pill text-bg-warning">
+                                                Sedang Dipinjam ({{ $group['total_units'] }} Unit)
+                                            </span>
+                                            @if($hariTelat > 0)
+                                                <span class="badge rounded-pill text-bg-danger">
+                                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                                    Telat {{ $hariTelat }} Hari — Perlu Ditagih
+                                                </span>
+                                            @elseif($group['rencana_kembali'] && $group['rencana_kembali']->isToday())
+                                                <span class="badge rounded-pill text-bg-info">
+                                                    Jatuh Tempo Hari Ini
+                                                </span>
+                                            @endif
+                                        @else
+                                            <span class="badge rounded-pill text-bg-success">
+                                                Dikembalikan ({{ $group['total_units'] }} Unit)
+                                            </span>
+                                            @if($hariTelat > 0)
+                                                <span class="badge rounded-pill text-bg-danger">
+                                                    Telat {{ $hariTelat }} Hari
+                                                </span>
+                                            @else
+                                                <span class="badge rounded-pill text-bg-light border text-success">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>Tepat Waktu
+                                                </span>
+                                            @endif
+                                        @endif
+                                    </div>
                                 </td>
 
                                 @if($canLoan)
@@ -209,7 +257,7 @@
                                         @if($group['status'] === 'Dipinjam')
                                             <button type="button" class="btn btn-sm btn-apple-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#{{ $modalId }}">
                                                 <i class="bi bi-box-arrow-in-left me-1"></i>
-                                                {{ $group['total_units'] > 1 ? "Kembalikan ({$group['total_units']})" : 'Kembalikan' }}
+                                                {{ $group['total_units'] > 1 ? "Kembalikan Semua ({$group['total_units']})" : 'Kembalikan' }}
                                             </button>
                                         @else
                                             <span class="small text-muted">Selesai</span>
@@ -226,7 +274,7 @@
 </div>
 
 @if($canLoan)
-    <!-- Modal Catat Peminjaman Baru (Auto-Pilih Unit Tersedia + Bisa Ubah Unit + Multi-Barang) -->
+    <!-- Modal Catat Peminjaman Baru -->
     <div class="modal fade" id="createLoanModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <form method="POST" action="{{ route('loans.store') }}" id="createLoanForm" class="modal-content p-2">
@@ -234,7 +282,7 @@
                 <div class="modal-header border-0 pb-1">
                     <div>
                         <h5 class="modal-title h6 fw-bold mb-0">Catat Peminjaman Unit Aset</h5>
-                        <div class="small text-muted">Unit yang tersedia otomatis dipilihkan sesuai jumlah pinjam, dan dapat ditukar ke nomor unit lain bila perlu.</div>
+                        <div class="small text-muted">Waktu pinjam otomatis mengikuti waktu saat ini (real-time), dan tentukan rencana tanggal &amp; jam pengembalian.</div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
@@ -267,15 +315,38 @@
                         </div>
                     </div>
 
+                    <!-- Waktu Pinjam Otomatis (Detik Ini Juga) & Rencana Kembali -->
                     <div class="row g-2">
-                        <div class="col-md-5">
-                            <label class="form-label small fw-semibold mb-1">Kapan Dipinjam (Tanggal &amp; Jam) *</label>
-                            <input type="datetime-local" name="tanggal_pinjam" value="{{ now()->format('Y-m-d\TH:i') }}" required class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">
+                                Waktu Peminjaman (Otomatis Saat Ini)
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-body-secondary text-primary">
+                                    <i class="bi bi-clock-fill"></i>
+                                </span>
+                                <input type="text" id="livePinjamClockDisplay" readonly
+                                       class="form-control font-mono-tabular fw-bold bg-body-secondary"
+                                       value="{{ now()->format('d/m/Y H:i:s') }}">
+                            </div>
+                            <input type="hidden" name="tanggal_pinjam" id="livePinjamHiddenInput" value="{{ now()->format('Y-m-d H:i:s') }}">
+                            <div class="form-text" style="font-size: 11px;">Berjalan otomatis mengikuti waktu saat ini hingga detik disimpan.</div>
                         </div>
-                        <div class="col-md-7">
-                            <label class="form-label small fw-semibold mb-1">Keperluan Peminjaman</label>
-                            <input type="text" name="keperluan" class="form-control" placeholder="Contoh: Pembelajaran Mapel Prakarya Kelas VII / Rapat Guru">
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">
+                                Rencana / Batas Pengembalian (Tgl &amp; Jam) *
+                            </label>
+                            <input type="datetime-local" name="rencana_kembali" id="rencanaKembaliInput"
+                                   value="{{ now()->addDay()->setTime(14, 0)->format('Y-m-d\TH:i') }}"
+                                   required class="form-control font-mono-tabular">
+                            <div class="form-text" style="font-size: 11px;">Dipakai untuk memantau batas pengembalian &amp; menghitung keterlambatan (hari).</div>
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="form-label small fw-semibold mb-1">Keperluan Peminjaman</label>
+                        <input type="text" name="keperluan" class="form-control" placeholder="Contoh: Pembelajaran Mapel Prakarya Kelas VII / Rapat Guru">
                     </div>
 
                     <div>
@@ -312,12 +383,12 @@
                     <div class="modal-header border-0 pb-1">
                         <div>
                             <h5 class="modal-title h6 fw-bold mb-0">
-                                Pengembalian ({{ $group['total_units'] }} Unit · {{ $group['total_item_types'] }} Jenis Barang)
+                                Pengembalian Serempak ({{ $group['total_units'] }} Unit · {{ $group['total_item_types'] }} Jenis Barang)
                             </h5>
                             <div class="small text-muted">
                                 Peminjam: <strong>{{ $group['nama_peminjam'] }}</strong>
                                 @if($group['jabatan_peminjam']) ({{ $group['jabatan_peminjam'] }}) @endif
-                                · Dipinjam: {{ $group['tanggal_pinjam']?->format('d/m/Y H:i') }}
+                                · Rencana Kembali: <strong>{{ $group['rencana_kembali'] ? $group['rencana_kembali']->format('d/m/Y H:i') : '-' }}</strong>
                             </div>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -326,8 +397,19 @@
                     <div class="modal-body d-flex flex-column gap-3">
                         <div class="row g-2">
                             <div class="col-md-6">
-                                <label class="form-label small fw-semibold mb-1">Kapan Dikembalikan (Tanggal &amp; Jam) *</label>
-                                <input type="datetime-local" name="tanggal_kembali" value="{{ now()->format('Y-m-d\TH:i') }}" required class="form-control">
+                                <label class="form-label small fw-semibold mb-1">
+                                    Waktu Pengembalian (Otomatis Saat Ini)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-body-secondary text-success">
+                                        <i class="bi bi-clock-fill"></i>
+                                    </span>
+                                    <input type="text" readonly
+                                           class="form-control font-mono-tabular fw-bold bg-body-secondary live-kembali-clock-display"
+                                           value="{{ now()->format('d/m/Y H:i:s') }}">
+                                </div>
+                                <input type="hidden" name="tanggal_kembali" class="live-kembali-hidden-input" value="{{ now()->format('Y-m-d H:i:s') }}">
+                                <div class="form-text" style="font-size: 11px;">Otomatis mengikuti waktu saat ini hingga detik dikonfirmasi.</div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-semibold mb-1">Set Cepat Kondisi Semua Unit</label>
@@ -342,7 +424,7 @@
                         <!-- Daftar Rincian Barang & Unit yang Dikembalikan Serempak -->
                         <div class="p-3 rounded-4" style="background-color: var(--ios-surface-alt); border: 1px solid var(--ios-border);">
                             <div class="d-flex align-items-center justify-content-between mb-2">
-                                <span class="small fw-bold">Rincian Unit yang Dikembalikan</span>
+                                <span class="small fw-bold">Rincian Unit yang Dikembalikan Serempak</span>
                                 <span class="small text-muted">Ubah kondisi per unit jika ada yang rusak/kurang baik</span>
                             </div>
 
@@ -400,6 +482,54 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        // Jam Real-Time Detik demi Detik untuk Waktu Peminjaman & Konfirmasi Pengembalian
+        const clockPinjamDisplay = document.getElementById('livePinjamClockDisplay');
+        const clockPinjamHidden = document.getElementById('livePinjamHiddenInput');
+        const rencanaInput = document.getElementById('rencanaKembaliInput');
+        const kembaliDisplays = document.querySelectorAll('.live-kembali-clock-display');
+        const kembaliHiddens = document.querySelectorAll('.live-kembali-hidden-input');
+
+        function pad2(n) {
+            return String(n).padStart(2, '0');
+        }
+
+        function updateLiveClocks() {
+            const now = new Date();
+            const d = pad2(now.getDate());
+            const m = pad2(now.getMonth() + 1);
+            const y = now.getFullYear();
+            const h = pad2(now.getHours());
+            const min = pad2(now.getMinutes());
+            const s = pad2(now.getSeconds());
+
+            const displayStr = `${d}/${m}/${y} ${h}:${min}:${s}`;
+            const hiddenStr = `${y}-${m}-${d} ${h}:${min}:${s}`;
+
+            if (clockPinjamDisplay) {
+                clockPinjamDisplay.value = displayStr;
+            }
+            if (clockPinjamHidden) {
+                clockPinjamHidden.value = hiddenStr;
+            }
+            if (rencanaInput) {
+                rencanaInput.min = `${y}-${m}-${d}T${h}:${min}`;
+            }
+
+            kembaliDisplays.forEach(function (el) {
+                el.value = displayStr;
+            });
+            kembaliHiddens.forEach(function (el) {
+                el.value = hiddenStr;
+            });
+        }
+
+        updateLiveClocks();
+        setInterval(updateLiveClocks, 1000);
+
+        document.querySelectorAll('.modal').forEach(function (modalEl) {
+            modalEl.addEventListener('show.bs.modal', updateLiveClocks);
+        });
+
         // Handler "Set Cepat Kondisi Semua Unit" pada modal pengembalian serempak
         document.querySelectorAll('.bulk-kondisi-selector').forEach(function (bulkSelect) {
             bulkSelect.addEventListener('change', function () {
